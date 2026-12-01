@@ -107,6 +107,15 @@ RewriteRule ^(.*)$ https://www.numistr.org/$1 [R=301,L]
 # 3c. 2026-10-25: TR Kilikya menu adresi duzeltildi (clicia-coins -> cilicia-coins); eski adresler kalici yonlendirilir
 RewriteRule ^tr/anatolian-coins/clicia-coins(/.*)?$ https://www.numistr.org/tr/anatolian-coins/cilicia-coins$1 [R=301,L,NE]
 
+# 3d. 2026-12-01 (NT-261201-173809ua, Search Console): 404 veren eski adresler kalici yonlendirilir (hedefler 200, olculdu)
+RewriteRule ^en/hakkimizda/?$ https://www.numistr.org/en/about-us [R=301,L]
+RewriteRule ^en/kvkk-ve-gizlilik-politikasi/?$ https://www.numistr.org/en/privacy-policy-gdpr [R=301,L]
+RewriteRule ^en/numizmatik-nedir/?$ https://www.numistr.org/en/what-is-numismatic [R=301,L]
+RewriteRule ^en/sikca-sorulan-sorular/?$ https://www.numistr.org/en/faq [R=301,L]
+RewriteRule ^en/paphlagonia-coins/?$ https://www.numistr.org/en/anatolian-coins/paphlagonia-coins [R=301,L]
+RewriteRule ^en/other-ancient-place-coins/?$ https://www.numistr.org/en/other-ancient-regions [R=301,L]
+RewriteRule ^tr/kapadokya-sikkeleri/?$ https://www.numistr.org/tr/anatolian-coins/cappadocia-coins [R=301,L]
+
 # 4. Hotlink Koruması - Görsel hırsızlığını engelle
 
 ## 5. Joomla Güvenlik Kuralları - Hata vermemesi için düzenlendi
