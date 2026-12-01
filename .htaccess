@@ -18,6 +18,20 @@ RewriteCond %{QUERY_STRING} (^|&)view=gorsel(&|$)
 RewriteCond %{QUERY_STRING} !(^|&)(lang|nolangfilter)=
 RewriteRule ^index\.php$ index.php?nolangfilter=1 [QSA]
 
+# 2.0b (1 Ara 2026, Joomla 6): J6'nın System - SEF eklentisi (plugins/system/sef Sef.php) site GET + format=html
+#      isteğinde yönlendirici "tainted" ise (dil kodu olmayan non-SEF adres) koşulsuz 301 atıyor
+#      (/tr/component/numistr/?view=gorsel…); nolangfilter bunu durdurmuyor, eklenti seçeneği yok. format html değilse
+#      blok çalışmaz → görsel ucuna içeriden format=raw eklenir. Raw görünüm galeri modülünün (#131), API HD / thumb
+#      adreslerinin ve blogun zaten kullandığı görünüm; 1 Ara ölçümü: 40 görsel × wm 0/1 = 80 istekte gövde html ile
+#      bayt bayt aynı, önbellek başlıkları 2.2'den geldiği için aynı. wm=2 (Pro, imzalı) ve deneme parametreleri hariç.
+#      Runbook: claudedocs/deploy/runbooks/2026-12-01-htaccess-gorsel-j6-format-raw.md (NumisTR ana depo)
+RewriteCond %{QUERY_STRING} (^|&)option=com_numistr(&|$)
+RewriteCond %{QUERY_STRING} (^|&)view=gorsel(&|$)
+RewriteCond %{QUERY_STRING} !(^|&)format=
+RewriteCond %{QUERY_STRING} !(^|&)wm=2(&|$)
+RewriteCond %{QUERY_STRING} !(^|&)(debug|force|probe|allow_insecure)=
+RewriteRule ^index\.php$ index.php?format=raw [QSA]
+
 # 2.1: env bayrakları
 #   NUMISTR_IMG = herkese açık görsel (view=gorsel; wm=2 ve deneme parametreleri hariç) -> tarayıcıda 7 gün
 #   NUMISTR     = com_numistr'nin geri kalanı (wm=2 Pro görseli, hesap, fatura, sık kullanılanlar...) -> önbelleksiz
