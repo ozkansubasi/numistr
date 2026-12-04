@@ -163,7 +163,6 @@ function numistr_download_remote_curl(
     $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     $ct   = (string)curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
     $err  = (string)curl_error($ch);
-    curl_close($ch);
     fflush($fh); fclose($fh);
 
     if (!$ok || $code >= 400) { @unlink($tmp); throw new RuntimeException('http='.$code.' err='.$err); }
@@ -311,7 +310,6 @@ function numistr_make_hd(string $src, string $out, int $maxEdge = 2400): string 
     $outIm = imagecreatetruecolor($nw, $nh);
     imagecopyresampled($outIm, $in, 0, 0, 0, 0, $nw, $nh, $w, $h);
     imagejpeg($outIm, $out, 90);
-    imagedestroy($in); imagedestroy($outIm);
     return $out;
 }
 }
@@ -346,7 +344,6 @@ function numistr_make_thumb(string $src, string $out, int $maxEdge = 480): strin
     $outIm=imagecreatetruecolor($nw,$nh);
     imagecopyresampled($outIm,$in,0,0,0,0,$nw,$nh,$w,$h);
     imagejpeg($outIm,$out,82);
-    imagedestroy($in); imagedestroy($outIm);
     return $out;
 }
 }
@@ -398,7 +395,6 @@ function numistr_stream_remote_by_image_id(int $imageId): bool
         $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $ct   = (string)curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
         $len  = (int)curl_getinfo($ch, CURLINFO_CONTENT_LENGTH_DOWNLOAD);
-        curl_close($ch);
         if ($ct !== '' && stripos($ct, 'image/') === 0) $type = $ct;
         $ok = ($code >= 200 && $code < 400 && $data !== false && $data !== '');
     } else {
@@ -592,7 +588,6 @@ function numistr_make_watermarked(string $src, string $out, int $maxEdge = 1600,
     }
 
     imagejpeg($outIm,$out,83);
-    imagedestroy($in); imagedestroy($outIm);
     return $out;
 }
 }

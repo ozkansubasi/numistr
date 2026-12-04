@@ -304,7 +304,6 @@ class NumistrViewGorsel extends BaseHtmlView
         $white = imagecolorallocate($image, 255, 255, 255);
         imagefilledrectangle($image, 0, 0, $sw, $sh, $white);
         imagecopy($image, $src, 0, 0, 0, 0, $sw, $sh);
-        imagedestroy($src);
 
         // ---- GEÇİCİ GÖRSEL TEST (URL'ye &wmtest=1 ekleyince çok belirgin damga bas) ----
         if ($app->input->getInt('wmtest', 0) === 1) {
@@ -364,7 +363,6 @@ class NumistrViewGorsel extends BaseHtmlView
             header('Content-Type: image/jpeg');
             header('X-Content-Type-Options: nosniff');
             imagejpeg($image, null, 90);
-            imagedestroy($image);
             exit;
         }
         // ---- /GEÇİCİ TEST ----
@@ -480,7 +478,6 @@ class NumistrViewGorsel extends BaseHtmlView
         header('X-Content-Type-Options: nosniff');
 
         imagejpeg($image, null, 90);
-        imagedestroy($image);
         exit;
     }
 }
