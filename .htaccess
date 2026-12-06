@@ -116,6 +116,13 @@ RewriteRule ^en/paphlagonia-coins/?$ https://www.numistr.org/en/anatolian-coins/
 RewriteRule ^en/other-ancient-place-coins/?$ https://www.numistr.org/en/other-ancient-regions [R=301,L]
 RewriteRule ^tr/kapadokya-sikkeleri/?$ https://www.numistr.org/tr/anatolian-coins/cappadocia-coins [R=301,L]
 
+# 3e. 2026-12-06 (NT-261206-042638mp): cift adres + uygulamadan paylasilmis eski blog adresleri
+# /en/contact-information ile /en/contact ayni makaleydi (menu ogesi 349 yayindan kaldirildi).
+RewriteRule ^en/contact-information/?$ https://www.numistr.org/en/contact [R=301,L]
+# Uygulama (0.6.5 ve oncesi) blog yazisini numistr.org/blog/<id> diye paylasiyordu; sitede 404 veriyordu. Kimlik tabanli
+# adrese gider; plg_system_numistrcanonical oradan yazinin kendi dilindeki kalici adresine yonlendirir (olculdu: TR ve EN 200).
+RewriteRule ^blog/([0-9]+)/?$ https://www.numistr.org/index.php?option=com_content&view=article&id=$1 [R=301,L]
+
 # 4. Hotlink Koruması - Görsel hırsızlığını engelle
 
 ## 5. Joomla Güvenlik Kuralları - Hata vermemesi için düzenlendi
