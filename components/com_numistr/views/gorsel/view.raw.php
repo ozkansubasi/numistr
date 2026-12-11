@@ -452,7 +452,10 @@ function numistr_make_watermarked(string $src, string $out, int $maxEdge = 1600,
     if (extension_loaded('imagick')) {
         $im = new \Imagick($src);
         $im->setImageOrientation(\Imagick::ORIENTATION_TOPLEFT);
-        $im->thumbnailImage($maxEdge, $maxEdge, true, true);
+        // 1.5.7: kaynak tavandan küçükse büyütülmez (ADR-006: kaynak çözünürlüğünde, büyütme yok).
+        if (max($im->getImageWidth(), $im->getImageHeight()) > $maxEdge) {
+            $im->thumbnailImage($maxEdge, $maxEdge, true, true);
+        }
 
         $W = $im->getImageWidth();
         $H = $im->getImageHeight();
@@ -547,7 +550,10 @@ function numistr_make_watermarked(string $src, string $out, int $maxEdge = 1600,
     // --- GD fallback (yaklaşık sağ-üst) ---
     $info = @getimagesize($src); if(!$info) throw new \RuntimeException('bad_image');
     [$w,$h,$type] = $info;
-    $ratio = ($w >= $h) ? $maxEdge/$w : $maxEdge/$h;
+    // 1.5.7: kaynak tavandan küçükse büyütülmez (eskiden 302 px'lik görsel 1.600 px'e büyütülüp bulanık çıkıyordu;
+    // ADR-006: kaynak çözünürlüğünde, büyütme yok). Filigranın yeri ve en küçük puntosu da görselle birlikte ölçeklenir.
+    $ratio = min(1.0, $maxEdge / max(1, max($w, $h)));
+    $olcek = max(1, max($w, $h)) * $ratio / $maxEdge;   // 1 = tavan boyunda görsel (eski davranışla aynı)
     $nw = max(1,(int)round($w*$ratio)); $nh = max(1,(int)round($h*$ratio));
     switch ($type) {
         case IMAGETYPE_JPEG: $in=imagecreatefromjpeg($src); break;
@@ -565,15 +571,15 @@ function numistr_make_watermarked(string $src, string $out, int $maxEdge = 1600,
 
     if (function_exists('imagettftext') && ($FONT_PATH || @is_file($fontCandidates[0]) )) {
         $ttf = $FONT_PATH ?: $fontCandidates[0];
-        $fs  = max(24, (int)round(sqrt($nw*$nw+$nh*$nh) * 0.13 * $TOPRIGHT_SCALE));
+        $fs  = max((int)round(24 * max($olcek, 0.4)), (int)round(sqrt($nw*$nw+$nh*$nh) * 0.13 * $TOPRIGHT_SCALE));
         $black = imagecolorallocatealpha($outIm, 0, 0, 0, (int)round(127*(1-$OPACITY)));
         $white = imagecolorallocatealpha($outIm,255,255,255,(int)round(127*(1-$OPACITY)));
         // Döndürülmüş metnin kaplayacağı alanı tam olarak hesapla
         $bbox = imagettfbbox($fs, -33, $ttf, $text);
 
         // EK AYARLAMA DEĞERLERİ
-        $offsetX = 180; // Sağ tarafa kaç piksel kaydırmak istediğiniz (örneğin 30 piksel)
-        $offsetY = 120; // Aşağıya kaç piksel kaydırmak istediğiniz (örneğin 30 piksel)
+        $offsetX = (int)round(180 * $olcek); // sağa kaydırma (1.600 px'lik görselde 180 px)
+        $offsetY = (int)round(120 * $olcek); // aşağı kaydırma (1.600 px'lik görselde 120 px)
         
         $x = $placePad - $bbox[6] + $offsetX; // Sol kenarı hizala + ek sağa kaydırma
         $y = $placePad - $bbox[7] + $offsetY; // Üst kenarı hizala + ek aşağıya kaydırma
