@@ -6,6 +6,8 @@
 ### === Acil koruma (28 Ara 2026, CVE-2026-154967, YOOtheme Pro < 5.0.60) ===
 # GEÇİCİ: YOOtheme 5.0.60+ kurulunca K2 ve K3 kaldırılır (K1 kalabilir). İkinci katman: .user.ini -> /home/numistro/koruma/on_denetim.php
 # Runbook: claudedocs/deploy/runbooks/2026-12-28-site-saldirisi-temizlik.md (NumisTR ana depo)
+# Reddedilen istek Joomla'ya düşmesin (403.shtml SEF kuralıyla index.php'ye gidiyordu)
+ErrorDocument 403 "403"
 <FilesMatch "^(confighelper|yooupt.*|vrtxt.*|Nx_.*)\.php$|^\.user\.ini$|\.php\.orig$">
     Require all denied
 </FilesMatch>
