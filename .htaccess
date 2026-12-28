@@ -4,7 +4,7 @@
 ##
 
 ### === Acil koruma (28 Ara 2026, CVE-2026-154967, YOOtheme Pro < 5.0.60) ===
-# YOOtheme 5.0.60 kuruldu (28 Ara), K3 (POST engeli) kalktı. K2 + ön denetim GEÇİCİ: Joomla secret değişince kalkar (özelleştirici oturumu onunla imzalanır). K1 kalıcı. İkinci katman: .user.ini -> /home/numistro/koruma/on_denetim.php
+# Kalıcı koruma. YOOtheme 5.0.60 + yeni Joomla secret (28 Ara) sonrası geçici engeller (POST, özelleştirici, ön denetim) kalktı.
 # Runbook: claudedocs/deploy/runbooks/2026-12-28-site-saldirisi-temizlik.md (NumisTR ana depo)
 # Reddedilen istek Joomla'ya düşmesin (403.shtml SEF kuralıyla index.php'ye gidiyordu)
 ErrorDocument 403 "403"
@@ -16,9 +16,6 @@ RewriteEngine On
 # K1: yalnız bilinen giriş dosyaları doğrudan çalışır; başka .php / .phtml / .phar adresleri 403
 RewriteCond %{REQUEST_URI} \.(php[0-9]?|phtml|phar)(/|$) [NC]
 RewriteCond %{REQUEST_URI} !^/(index|api/index|administrator/index|administrator/components/com_joomlaupdate/extract)\.php(/|$)
-RewriteRule ^ - [F,L]
-# K2: YOOtheme özelleştiricisi kapalı
-RewriteCond %{THE_REQUEST} customizer [NC]
 RewriteRule ^ - [F,L]
 </IfModule>
 ### === /Acil koruma ===
